@@ -15,7 +15,7 @@ import { renderRecipes, renderError } from './dom-helpers.js';
 // =============================================
 // TODO 1: The app needs a place to store recipes locally so filters
 // work without re-fetching. Create a RecipeCollection to hold them.
-
+const recipeCollection = new RecipeCollection('Recipes');
 
 // =============================================
 // Part 2: Initialize — Load All Recipes on Page Load
@@ -24,8 +24,24 @@ const main = async () => {
   // TODO 2: When the app loads, the recipe grid should automatically populate.
   // If the fetch fails, an error message should appear instead.
   // Verify: open the browser — recipe cards should appear without any interaction.
-};
+  try {
+    const recipes = await getAllRecipes();
 
+    if (recipes.error) {
+      renderError('Failed to load recipes');
+      return;
+    }
+
+    recipes.data.forEach((recipe) => {
+      recipeCollection.addRecipe(recipe);
+    });
+
+    renderRecipes(recipeCollection.getAll());
+
+  } catch (error) {
+      renderError('Failed to load recipes');
+  }
+};
 // =============================================
 // Part 3: Search Form Handler
 // =============================================
@@ -33,6 +49,10 @@ const handleSearchSubmit = async (event) => {
   // TODO 3: When the form is submitted, the grid should update to show
   // only recipes matching the search query.
   // Verify: type "pasta" and hit Search — the results should change.
+  event.preventDefault();
+
+  const search = document.querySelector('#search-input');
+  renderRecipes(data)
 };
 
 // =============================================
@@ -55,3 +75,4 @@ const handleFilterClick = (event) => {
 // =============================================
 // TODO 5: Start the app and connect the event handlers so all three
 // features work: initial load, search, and filtering.
+main()
